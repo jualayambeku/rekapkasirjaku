@@ -88,8 +88,8 @@ header{background:#004eb0;text-align:center}header img{width:240px;max-width:80%
 </main>
 <script>
 (()=>{
- const CFG="jaku-sheet";let c=null;try{c=JSON.parse(localStorage.getItem(CFG))}catch(e){}
- const call=async(cfg,body)=>{const r=await fetch(cfg.url,{method:"POST",body:JSON.stringify({...body,user:cfg.user,pin:cfg.pin})});const j=await r.json();if(j.error)throw new Error(j.error);return j};
+ const CFG="jaku-sheet",URL_SHEET="https://script.google.com/macros/s/AKfycbxfQK8d6ZB01LJWc8cUKKRKXJjXEi-Uir8AdLhuUPzCskGu0lLSmWD-ULAyfRGx4dys/exec";let c=null;try{c=JSON.parse(localStorage.getItem(CFG))}catch(e){}
+ const call=async(cfg,body)=>{const r=await fetch(URL_SHEET,{method:"POST",body:JSON.stringify({...body,user:cfg.user,pin:cfg.pin})});const j=await r.json();if(j.error)throw new Error(j.error);return j};
 
  if(c&&!c.user){localStorage.removeItem(CFG);c=null}
  if(!c){
@@ -98,11 +98,10 @@ header{background:#004eb0;text-align:center}header img{width:240px;max-width:80%
   const logo=document.querySelector("header img").cloneNode();logo.style.cssText="width:220px;max-width:80%";
   const f=document.createElement("form");f.style.cssText="width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:16px;padding:16px;margin-top:16px;display:grid;gap:10px";
   const field=(label,type,val)=>{const l=document.createElement("label"),i=document.createElement("input");l.textContent=label;l.style.cssText="display:grid;gap:4px";i.type=type;i.required=true;i.value=val||"";i.autocapitalize="none";i.style.cssText="width:100%;text-align:left;font:inherit;padding:10px";l.append(i);f.append(l);return i};
-  let saved="";try{saved=localStorage.getItem(CFG+"-url")||""}catch(e){}
-  const url=field("URL Google Sheets (/exec)","url",saved),user=field("Nama pengguna","text"),pin=field("Kata sandi","password"),go=document.createElement("button"),info=document.createElement("div");
+  const user=field("Nama pengguna","text"),pin=field("Kata sandi","password"),go=document.createElement("button"),info=document.createElement("div");
   go.textContent="Masuk";go.style.cssText="padding:12px;background:#004eb0;color:#fff;border:0;border-radius:10px";info.setAttribute("role","status");f.append(go,info);o.append(logo,f);document.body.append(o);
   f.onsubmit=async e=>{
-   e.preventDefault();const cfg={url:url.value.trim(),user:user.value.trim().toLowerCase(),pin:pin.value};go.disabled=true;info.textContent="Memeriksa…";
+   e.preventDefault();const cfg={user:user.value.trim().toLowerCase(),pin:pin.value};go.disabled=true;info.textContent="Memeriksa…";
    try{
     for(const [col,key] of [["rekap","rekap-jaku"],["utang","utang-jaku"]]){
      const have=new Set((await call(cfg,{op:"list",col})).docs.map(d=>d.id));
@@ -110,8 +109,8 @@ header{background:#004eb0;text-align:center}header img{width:240px;max-width:80%
      for(const id in local)if(!have.has(id))await call(cfg,{op:"set",col,id,data:local[id]});
      localStorage.removeItem(key);
     }
-    localStorage.setItem(CFG+"-url",cfg.url);localStorage.setItem(CFG,JSON.stringify(cfg));location.reload();
-   }catch(err){info.textContent=/salah/.test(err.message)?err.message:"Gagal tersambung. Periksa internet dan URL.";go.disabled=false}
+    localStorage.setItem(CFG,JSON.stringify(cfg));location.reload();
+   }catch(err){info.textContent=/salah/.test(err.message)?err.message:"Gagal tersambung. Periksa internet, lalu coba lagi.";go.disabled=false}
   };
   return;
  }
