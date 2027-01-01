@@ -304,4 +304,43 @@ document.getElementById("mR").onclick=()=>nav(false);document.getElementById("mU
 })();
 </script>
 <style>#tb td:first-child{color:var(--title);text-decoration:underline;font-weight:bold;cursor:pointer}html,body{max-width:100%;overflow-x:hidden}main,#pU{width:100%;min-width:0}</style>
+<script>
+(()=>{
+ const g=i=>document.getElementById(i),btn=document.createElement("button"),info=document.createElement("div");
+ btn.type="button";btn.textContent="Bagikan rekap sebagai JPG";btn.style.cssText="width:100%;margin-bottom:8px;padding:12px";info.setAttribute("role","status");
+ g("save").parentNode.after(btn,info);
+ btn.onclick=()=>{
+  const day=g("tgl").value.split("-").reverse().join("/");
+  const list=[];
+  document.querySelectorAll("#pR section").forEach(s=>{
+   const h=s.querySelector("h2");if(!h||!s.querySelector(".r")||s.querySelector("#hist"))return;
+   list.push(["h",h.textContent]);
+   s.querySelectorAll(".r").forEach(r=>{
+    const total=r.classList.contains("t"),i=r.querySelector("input.sum")||r.querySelector("input");
+    const label=total?r.firstChild.textContent:(r.querySelector(".nm")||r.firstChild).textContent;
+    const val=i?"Rp"+(i.value||"0"):r.querySelector("span:last-child").textContent;
+    list.push([total?"t":"r",label.trim(),val]);
+   });
+  });
+  const W=720,H=200+list.reduce((s,r)=>s+(r[0]==="h"?66:46),0)+20,cv=document.createElement("canvas"),x=cv.getContext("2d");cv.width=W;cv.height=H;
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle="#004eb0";x.fillRect(0,0,W,180);x.fillStyle="#f9b700";x.fillRect(0,180,W,6);
+  const logo=document.querySelector("header img"),lw=220,lh=lw*logo.naturalHeight/logo.naturalWidth;x.drawImage(logo,(W-lw)/2,6,lw,lh);
+  x.fillStyle="#fff";x.textAlign="center";x.font="bold 26px Arial";x.fillText("REKAP HARIAN · "+day,W/2,160);
+  let y=196;
+  list.forEach(([k,a,b])=>{
+   if(k==="h")y+=20;
+   if(k!=="r"){x.fillStyle=k==="h"?"#004eb0":"#dce8f8";x.fillRect(24,y,W-48,46)}
+   x.fillStyle=k==="h"?"#fff":"#111";x.font=(k==="r"?"":"bold ")+"24px Arial";x.textAlign="left";x.fillText(a,40,y+31);
+   if(b){x.textAlign="right";x.fillText(b,W-40,y+31)}
+   if(k!=="h"){x.fillStyle="#ccd3de";x.fillRect(24,y+45,W-48,1)}
+   y+=46;
+  });
+  const bin=atob(cv.toDataURL("image/jpeg",0.92).split(",")[1]),name="rekap-jaku-"+day.replace(/\//g,"-")+".jpg";
+  const file=new File([Uint8Array.from(bin,c=>c.charCodeAt(0))],name,{type:"image/jpeg"});
+  const save=()=>{const u=document.createElement("a");u.href=URL.createObjectURL(file);u.download=name;u.click();info.textContent="Gambar diunduh. Kirim dari folder Download."};
+  info.textContent="";
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=="AbortError")save()});else save();
+ };
+})();
+</script>
 </body></html>
